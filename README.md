@@ -1,26 +1,42 @@
-# In Context Reader · 托福语境读本
+# 托福语境读本
 
-一款可以离线阅读和查词的桌面软件。85 篇原创英文短文收录 4,250 个词头，从家庭厨房、法庭和球场写到湿地与天文台。查到一个词，点例句就能回到它所在的段落。读本跟随系统切换深浅色，电脑端可收起左侧目录。
+像母语者一样习得一门语言。据科学研究，多维度的记忆、场景化记忆词汇，比单独枯燥地建立中英文映射关系不仅更有利于快速提取和讲出，也能更好地识别这个词汇。同时记忆的过程相对轻松，像母语者孩子一样习得语言。本读本就基于这样的心理机制，把4250个托福核心词汇放进85篇英语短文，可以随性翻看，希望能帮助到你。
 
-## 下载安装
+Acquire a language like a native speaker. According to scientific research, multidimensional memory and contextual vocabulary learning are not only more conducive to quick retrieval and speaking than simply and tediously establishing Chinese-English mappings, but also help you better recognize the word. The memorization process is also relatively relaxed, allowing you to acquire the language like a native-speaking child. This reading book is based on such psychological mechanisms, incorporating 4,250 core TOEFL vocabulary words into 85 English short passages for casual reading, and wish it can help you.
 
-| 平台 | 安装包 | 安装方法 |
-| --- | --- | --- |
-| Mac（Apple 芯片和 Intel） | [下载 Mac 版](https://github.com/Chris-TLC/in-context-reader/releases/latest/download/In-Context-Reader-macOS.dmg) | 打开 DMG，将 **In Context Reader** 拖入「应用程序」，然后双击打开。 |
-| Windows（64 位 Intel、AMD 和 ARM） | [下载 Windows 版](https://github.com/Chris-TLC/in-context-reader/releases/latest/download/In-Context-Reader-Windows.exe) | 双击安装程序。安装程序会选择对应架构，并为当前用户创建快捷方式。 |
+[Mac 版](https://github.com/Chris-TLC/in-context-reader/releases/latest/download/In-Context-Reader-macOS.dmg) · [Windows 版](https://github.com/Chris-TLC/in-context-reader/releases/latest/download/In-Context-Reader-Windows.exe) · [离线 HTML](https://github.com/Chris-TLC/in-context-reader/releases/latest/download/TOEFL-Reader.html)
 
-完整阅读内容随安装包提供。本版本未使用 Apple Developer ID 或 Windows 发布者证书签名，首次打开时系统可能提示无法验证发布者。各版本的安装包与 SHA-256 校验值见[发布页](https://github.com/Chris-TLC/in-context-reader/releases)。
+Mac 版首次打开时，如果系统提示无法验证开发者，可到「系统设置 → 隐私与安全性」点「仍要打开」。离线 HTML 下载后双击即可阅读。
 
-## 从源码运行
+<details>
+<summary>用一行命令下载并打开 HTML</summary>
 
-安装 Node.js 24 后，在项目目录运行以下命令。
+macOS 终端
+
+```sh
+curl -fL https://github.com/Chris-TLC/in-context-reader/releases/latest/download/TOEFL-Reader.html -o TOEFL-Reader.html && open TOEFL-Reader.html
+```
+
+Windows PowerShell
+
+```powershell
+Invoke-WebRequest -Uri 'https://github.com/Chris-TLC/in-context-reader/releases/latest/download/TOEFL-Reader.html' -OutFile 'TOEFL-Reader.html' -ErrorAction Stop; Invoke-Item '.\TOEFL-Reader.html'
+```
+
+</details>
+
+<details>
+<summary>从源码运行</summary>
+
+安装 Node.js 24 后运行以下命令。
 
 ```sh
 npm ci
-npm test
 npm start
 ```
 
-软件使用 Electron。窗口入口位于 `app/main.cjs`，界面和内置文章位于 `app/reader/`。在 Mac 上运行 `npm run dist:mac` 可生成通用 DMG，在 Windows 上运行 `npm run dist:win` 可生成整合 x64 与 ARM64 的安装程序。生成的安装包位于 `dist/`。推送版本标签（如 `v1.0.0`）会触发两端构建，安装验证通过后自动发布到 GitHub Releases。
+</details>
 
-词头和书内页码参照俞敏洪《托福词汇词根＋联想记忆法 乱序版》的单词索引，便于持书读者对照。文章及例句为本项目原创学习材料。项目代码和原创内容采用 [MIT 许可证](LICENSE)。
+词头和书内页码参照俞敏洪《托福词汇词根＋联想记忆法 乱序版》。
+
+代码和原创内容采用 [MIT 许可证](LICENSE)。

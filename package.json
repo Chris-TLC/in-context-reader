@@ -1,8 +1,8 @@
 {
   "name": "in-context-reader",
-  "version": "1.0.1",
-  "productName": "In Context Reader",
-  "description": "An offline desktop reader for 85 original English texts and 4,250 vocabulary entries.",
+  "version": "1.0.2",
+  "productName": "托福语境读本",
+  "description": "把 4,250 个托福词写进 85 篇英文短文，换个方式背单词。",
   "private": true,
   "license": "MIT",
   "author": "Chris-TLC",
@@ -12,7 +12,8 @@
     "start": "electron .",
     "test": "node scripts/check-library.cjs",
     "dist:mac": "electron-builder --mac dmg --universal --publish never",
-    "dist:win": "electron-builder --win nsis --x64 --arm64 --publish never"
+    "dist:win": "electron-builder --win nsis --x64 --arm64 --publish never",
+    "dist:html": "node scripts/build-html.cjs"
   },
   "devDependencies": {
     "electron": "45.7.0",
@@ -46,7 +47,7 @@
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "In Context Reader"
+      "shortcutName": "托福语境读本"
     }
   }
 }

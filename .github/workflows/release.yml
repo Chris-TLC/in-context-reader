@@ -1,7 +1,7 @@
 name: Build desktop installers
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'first-edition']
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
           $destination = Join-Path $env:RUNNER_TEMP "reader-install"
           $setup = Start-Process -FilePath "dist/In-Context-Reader-Windows.exe" -ArgumentList "/S", "/D=$destination" -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Installer failed with exit code $($setup.ExitCode)" }
-          node scripts/smoke.cjs "$destination/In Context Reader.exe"
+          node scripts/smoke.cjs "$destination/托福语境读本.exe"
       - name: Mount, verify and open on macOS
         if: runner.os == 'macOS'
         shell: bash
@@ -44,10 +44,10 @@ jobs:
           volume="$(mktemp -d)"
           hdiutil attach dist/In-Context-Reader-macOS.dmg -nobrowse -readonly -mountpoint "$volume"
           trap 'hdiutil detach "$volume"' EXIT
-          app="$RUNNER_TEMP/In Context Reader.app"
-          ditto "$volume/In Context Reader.app" "$app"
+          app="$RUNNER_TEMP/托福语境读本.app"
+          ditto "$volume/托福语境读本.app" "$app"
           codesign --verify --deep --strict "$app"
-          binary="$app/Contents/MacOS/In Context Reader"
+          binary="$app/Contents/MacOS/托福语境读本"
           lipo "$binary" -verify_arch arm64 x86_64
           /usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$app/Contents/Info.plist"
           node scripts/smoke.cjs "$binary"
@@ -59,12 +59,14 @@ jobs:
           compression-level: 0
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+      - run: node scripts/build-html.cjs
       - uses: actions/download-artifact@v7
         with:
           path: installers
@@ -74,9 +76,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          cp dist/TOEFL-Reader.html installers/
           cd installers
-          sha256sum In-Context-Reader-macOS.dmg In-Context-Reader-Windows.exe > SHA256SUMS.txt
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "In Context Reader $RELEASE_TAG" \
-            --notes '托福语境读本桌面版。Mac 请下载 DMG，Windows 请下载 EXE。两个安装包均内置 85 篇英文文章和 4,250 个词头，可离线使用。此版本未使用开发者证书签名或公证。' \
-            In-Context-Reader-macOS.dmg In-Context-Reader-Windows.exe SHA256SUMS.txt
+          sha256sum In-Context-Reader-macOS.dmg In-Context-Reader-Windows.exe TOEFL-Reader.html > SHA256SUMS.txt
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "托福语境读本 · 第一版" \
+            --notes 'Mac 下载 DMG，Windows 下载 EXE，HTML 下载后双击即可阅读。' \
+            In-Context-Reader-macOS.dmg In-Context-Reader-Windows.exe TOEFL-Reader.html SHA256SUMS.txt

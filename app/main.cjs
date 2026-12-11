@@ -3,7 +3,7 @@ const { app, BrowserWindow, Menu, nativeTheme, session } = require('electron');
 
 function openReader() {
   const reader = new BrowserWindow({
-    title: 'In Context Reader',
+    title: '托福语境读本',
     width: 1180,
     height: 830,
     minWidth: 480,

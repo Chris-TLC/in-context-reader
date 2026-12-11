@@ -88,8 +88,6 @@ sidebarToggle.onclick = () => {
   sidebarToggle.textContent = sidebarRail.hidden ? '展开目录' : '收起目录';
 };
 el('contentsBtn').onclick=()=>showDialog('contentsDialog');
-el('helpBtn').onclick=()=>showDialog('helpDialog');
-el('stats').textContent='全书共 '+book.length+' 篇英文短文，收录 '+index.length.toLocaleString('en-US')+' 个不同词头。';
 let hits=[],visible=12;
 function runSearch(){
   visible=12;
@@ -101,7 +99,7 @@ function runSearch(){
     else if(row.key.includes(q)||row.inflected.includes(q))rest.push(row.r);
   }
   hits=exact.concat(prefix,rest);
-  el('count').textContent=q?(hits.length?'找到 '+hits.length+' 个词条。点击例句，回到正文。':'没有找到匹配的词条。可以试试词头或较短的拼写。'):'按字母顺序浏览，或输入英文查找原句。';
+  el('count').textContent=q?(hits.length?'找到 '+hits.length+' 个词条。':'未找到词条。'):'输入单词，点例句回到原文。';
   drawResults();
 }
 function drawResults(){
