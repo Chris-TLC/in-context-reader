@@ -21,8 +21,8 @@ jobs:
             asset: In-Context-Reader-Windows.exe
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
@@ -48,9 +48,10 @@ jobs:
           ditto "$volume/In Context Reader.app" "$app"
           codesign --verify --deep --strict "$app"
           binary="$app/Contents/MacOS/In Context Reader"
-          lipo -verify_arch arm64 x86_64 "$binary"
+          lipo "$binary" -verify_arch arm64 x86_64
+          /usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$app/Contents/Info.plist"
           node scripts/smoke.cjs "$binary"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.platform }}
           path: dist/${{ matrix.asset }}
@@ -64,7 +65,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: installers
           merge-multiple: true

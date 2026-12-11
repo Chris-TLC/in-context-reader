@@ -1,6 +1,6 @@
 {
   "name": "in-context-reader",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "productName": "In Context Reader",
   "description": "An offline desktop reader for 85 original English texts and 4,250 vocabulary entries.",
   "private": true,
@@ -21,11 +21,26 @@
   },
   "build": {
     "appId": "io.github.christlc.incontextreader",
-    "files": ["app/**/*", "LICENSE"],
-    "directories": {"buildResources": "build", "output": "dist"},
-    "mac": {"identity": "-", "hardenedRuntime": false, "category": "public.app-category.education", "icon": "build/icon.icns"},
-    "dmg": {"artifactName": "In-Context-Reader-macOS.dmg"},
-    "win": {"icon": "build/icon.ico"},
+    "files": [
+      "app/**/*",
+      "LICENSE"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.education",
+      "icon": "build/icon.icns"
+    },
+    "dmg": {
+      "artifactName": "In-Context-Reader-macOS.dmg"
+    },
+    "win": {
+      "icon": "build/icon.ico"
+    },
     "nsis": {
       "artifactName": "In-Context-Reader-Windows.exe",
       "oneClick": true,
