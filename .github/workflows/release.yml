@@ -1,0 +1,81 @@
+name: Build desktop installers
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: mac
+            asset: In-Context-Reader-macOS.dmg
+          - os: windows-2022
+            platform: win
+            asset: In-Context-Reader-Windows.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:${{ matrix.platform }}
+      - name: Install and open on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $destination = Join-Path $env:RUNNER_TEMP "reader-install"
+          $setup = Start-Process -FilePath "dist/In-Context-Reader-Windows.exe" -ArgumentList "/S", "/D=$destination" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installer failed with exit code $($setup.ExitCode)" }
+          node scripts/smoke.cjs "$destination/In Context Reader.exe"
+      - name: Mount, verify and open on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          volume="$(mktemp -d)"
+          hdiutil attach dist/In-Context-Reader-macOS.dmg -nobrowse -readonly -mountpoint "$volume"
+          trap 'hdiutil detach "$volume"' EXIT
+          app="$RUNNER_TEMP/In Context Reader.app"
+          ditto "$volume/In Context Reader.app" "$app"
+          codesign --verify --deep --strict "$app"
+          binary="$app/Contents/MacOS/In Context Reader"
+          lipo -verify_arch arm64 x86_64 "$binary"
+          node scripts/smoke.cjs "$binary"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cd installers
+          sha256sum In-Context-Reader-macOS.dmg In-Context-Reader-Windows.exe > SHA256SUMS.txt
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "In Context Reader $RELEASE_TAG" \
+            --notes '托福语境读本桌面版。Mac 请下载 DMG，Windows 请下载 EXE。两个安装包均内置 85 篇英文文章和 4,250 个词头，可离线使用。此版本未使用开发者证书签名或公证。' \
+            In-Context-Reader-macOS.dmg In-Context-Reader-Windows.exe SHA256SUMS.txt
